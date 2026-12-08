@@ -100,6 +100,12 @@ async def test_entry_auth_fail_closed_and_case_insensitive_bearer():
     bad_query = await worker.fetch(_FakeRequest("GET", "https://example.com/mcp?token=wrong"))
     assert bad_query.status == 401
 
+    ok_path = await worker.fetch(_FakeRequest("GET", "https://example.com/mcp/secret"))
+    assert ok_path.status == 200
+
+    bad_path = await worker.fetch(_FakeRequest("GET", "https://example.com/mcp/wrong"))
+    assert bad_path.status == 401
+
 
 async def test_entry_malformed_json_and_notification_and_batch():
     worker = entry.Default()

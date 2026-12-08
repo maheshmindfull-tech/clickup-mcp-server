@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from typing import Any
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from workers import Response, WorkerEntrypoint
 
@@ -78,13 +78,17 @@ class Default(WorkerEntrypoint):
                 cors_origin=cors_origin,
             )
 
-        if path == "/mcp":
+        is_mcp_path = path == "/mcp" or path.startswith("/mcp/")
+        if is_mcp_path:
             try:
                 auth_header = request.headers.get("Authorization") if hasattr(request, "headers") else None
                 if not auth_header:
-                    query_token = (parse_qs(urlparse(url).query).get("token") or [None])[0]
-                    if query_token:
-                        auth_header = f"Bearer {query_token}"
+                    if path.startswith("/mcp/") and len(path) > 5:
+                        auth_header = f"Bearer {unquote(path[5:])}"
+                    else:
+                        query_token = (parse_qs(urlparse(url).query).get("token") or [None])[0]
+                        if query_token:
+                            auth_header = f"Bearer {query_token}"
                 allow_unauth = str(getattr(self.env, "ALLOW_UNAUTHENTICATED", "")).strip().lower() in (
                     "1",
                     "true",
