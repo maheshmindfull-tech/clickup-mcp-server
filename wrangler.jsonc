@@ -1,9 +1,21 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "clickup-mcp-server",
-  "main": "src/entry.py",
-  "compatibility_date": "2026-12-05",
-  "compatibility_flags": [
-    "python_workers"
-  ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "clickup-mcp-server",
+	"main": "src/entry.py",
+	"compatibility_date": "2026-12-05",
+	"compatibility_flags": [
+		"python_workers"
+	],
+	"vars": {
+		"ALLOWED_ADMIN_EMAILS": "mindfull.asha@gmail.com,mindfull.manish@gmail.com,mindfull.abhijeet@gmail.com,mindfull.social01@gmail.com"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "clickup-mcp-db",
+			"database_id": "5f0a3b5b-aa8e-47df-8c4c-126b62c5234b",
+			"migrations_dir": "migrations",
+			"remote": true
+		}
+	]
 }
