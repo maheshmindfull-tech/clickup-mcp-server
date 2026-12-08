@@ -5,13 +5,13 @@ description = "Serverless ClickUp MCP Server for Cloudflare Python Workers (Stre
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "workers-py",
-    "workers-runtime-sdk",
     "httpx>=0.28.0",
 ]
 
 [dependency-groups]
 dev = [
+    "workers-py",
+    "workers-runtime-sdk",
     "pytest>=8.3.0",
     "pytest-asyncio>=0.25.0",
     "pydantic>=2.10.0",

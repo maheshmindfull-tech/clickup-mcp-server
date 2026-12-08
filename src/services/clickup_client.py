@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import httpx
+if TYPE_CHECKING:
+    import httpx
 
 from utils.errors import (
     InvalidInputError,
@@ -30,6 +31,8 @@ class ClickUpClient:
         self._client: httpx.AsyncClient | None = None
 
     async def __aenter__(self) -> ClickUpClient:
+        import httpx
+
         if self._client is None:
             self._client = httpx.AsyncClient(timeout=self.timeout)
         return self
@@ -87,6 +90,8 @@ class ClickUpClient:
         json_body: dict[str, Any] | None,
         max_retries: int,
     ) -> Any:
+        import httpx
+
         transient_statuses = {429, 502, 503, 504}
         for attempt in range(max_retries + 1):
             try:
@@ -136,6 +141,8 @@ class ClickUpClient:
                 json_body=json_body,
                 max_retries=max_retries,
             )
+
+        import httpx
 
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             return await self._send_with_client(
