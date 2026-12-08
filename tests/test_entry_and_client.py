@@ -94,6 +94,12 @@ async def test_entry_auth_fail_closed_and_case_insensitive_bearer():
     assert ok.status == 200
     assert "Mcp-Session-Id" in ok.headers
 
+    ok_query = await worker.fetch(_FakeRequest("GET", "https://example.com/mcp?token=secret"))
+    assert ok_query.status == 200
+
+    bad_query = await worker.fetch(_FakeRequest("GET", "https://example.com/mcp?token=wrong"))
+    assert bad_query.status == 401
+
 
 async def test_entry_malformed_json_and_notification_and_batch():
     worker = entry.Default()
