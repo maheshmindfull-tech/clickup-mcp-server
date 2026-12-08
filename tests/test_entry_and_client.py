@@ -179,3 +179,28 @@ async def test_clickup_client_status_mapping_and_retries(monkeypatch):
             await client.request("GET", "/429", max_retries=0)
         with pytest.raises(UpstreamAPIError):
             await client.request("GET", "/503", max_retries=1)
+
+
+async def test_clickup_client_workers_fetch_path(monkeypatch):
+    captured: list[tuple[str, str, str | None]] = []
+
+    class _FakeFetchResp:
+        def __init__(self, status: int, body: str) -> None:
+            self.status = status
+            self._body = body
+            self.headers = _FakeHeaders()
+
+        async def text(self) -> str:
+            return self._body
+
+    async def fake_fetch(url: str, *, method: str, headers: dict, body: str | None = None):
+        captured.append((method, url, body))
+        return _FakeFetchResp(200, json.dumps({"teams": [{"id": "t1"}]}))
+
+    monkeypatch.setattr(_workers_stub, "fetch", fake_fetch, raising=False)
+    client = ClickUpClient("pk_test")
+    async with client:
+        res = await client.request("GET", "/team", params={"include_closed": "false"})
+    assert res == {"teams": [{"id": "t1"}]}
+    assert captured[0][0] == "GET"
+    assert "include_closed=false" in captured[0][1]
